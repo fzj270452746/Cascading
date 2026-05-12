@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xcodebuild -project Cascading.xcodeproj -scheme Cascading -destination 'platform=iOS Simulator,name=iPhone 16 Pro' build)"
+    ]
+  }
+}
