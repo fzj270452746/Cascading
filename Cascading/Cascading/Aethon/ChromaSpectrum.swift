@@ -2,7 +2,7 @@
 //  ChromaSpectrum.swift
 //  Cascading
 //
-//  Centralized color palette with neon-gaming aesthetic.
+//  Centralized color palette — warm neutral / organic green aesthetic.
 //
 
 import UIKit
@@ -10,48 +10,48 @@ import UIKit
 enum ChromaSpectrum {
 
     // MARK: - Background Layer
-    static let abyssBackground    = UIColor(hex: "#0A0E1A")
-    static let voidSurface        = UIColor(hex: "#111827")
-    static let deepCardBackground = UIColor(hex: "#141E30")
-    static let translucentPanel   = UIColor(hex: "#141E30").withAlphaComponent(0.85)
+    static let abyssBackground    = UIColor(hex: "#F7F5F0")
+    static let voidSurface        = UIColor(hex: "#EFEDE7")
+    static let deepCardBackground = UIColor(hex: "#FFFFFF")
+    static let translucentPanel   = UIColor(hex: "#FFFFFF").withAlphaComponent(0.90)
 
-    // MARK: - Primary Neon Hues
-    static let electricCyan       = UIColor(hex: "#00D4FF")
-    static let plasmaViolet       = UIColor(hex: "#7B2FFF")
-    static let neonMagenta        = UIColor(hex: "#FF2D78")
-    static let auroraGreen        = UIColor(hex: "#00FF88")
-    static let solarFlare         = UIColor(hex: "#FFD700")
-    static let emberOrange        = UIColor(hex: "#FF6B35")
+    // MARK: - Primary Accent Hues
+    static let electricCyan       = UIColor(hex: "#3D7A5F")   // sage green (replaces cyan)
+    static let plasmaViolet       = UIColor(hex: "#5C6E7A")   // slate blue-grey
+    static let neonMagenta        = UIColor(hex: "#C0614A")   // terracotta
+    static let auroraGreen        = UIColor(hex: "#4A8C6F")   // forest green
+    static let solarFlare         = UIColor(hex: "#C8922A")   // amber
+    static let emberOrange        = UIColor(hex: "#D4724A")   // warm sienna
 
     // MARK: - Text
-    static let primaryText        = UIColor(hex: "#F0F4FF")
-    static let subduedText        = UIColor(hex: "#8892B0")
-    static let accentText         = UIColor(hex: "#00D4FF")
+    static let primaryText        = UIColor(hex: "#1C2B22")
+    static let subduedText        = UIColor(hex: "#7A8A80")
+    static let accentText         = UIColor(hex: "#3D7A5F")
 
     // MARK: - Token-specific colors
-    static let ceruleanToken      = UIColor(hex: "#00BFFF")
-    static let vermilionToken     = UIColor(hex: "#FF416C")
-    static let jadeToken          = UIColor(hex: "#3DDC84")
-    static let goldenToken        = UIColor(hex: "#FFD700")
-    static let amethystToken      = UIColor(hex: "#BF5AF2")
-    static let rubyToken          = UIColor(hex: "#FF375F")
-    static let sapphireToken      = UIColor(hex: "#5E5CE6")
-    static let emeraldToken       = UIColor(hex: "#30D158")
+    static let ceruleanToken      = UIColor(hex: "#4A7FA5")   // muted blue
+    static let vermilionToken     = UIColor(hex: "#C0614A")   // terracotta
+    static let jadeToken          = UIColor(hex: "#4A8C6F")   // forest green
+    static let goldenToken        = UIColor(hex: "#C8922A")   // amber
+    static let amethystToken      = UIColor(hex: "#7A6EA0")   // dusty lavender
+    static let rubyToken          = UIColor(hex: "#B85555")   // muted red
+    static let sapphireToken      = UIColor(hex: "#4A6FA5")   // steel blue
+    static let emeraldToken       = UIColor(hex: "#3D7A5F")   // sage green
 
     // MARK: - Gradient pairs
     static var primaryGradientPair: [CGColor] {
-        [electricCyan.cgColor, plasmaViolet.cgColor]
+        [UIColor(hex: "#3D7A5F").cgColor, UIColor(hex: "#4A8C6F").cgColor]
     }
     static var accentGradientPair: [CGColor] {
-        [neonMagenta.cgColor, emberOrange.cgColor]
+        [UIColor(hex: "#C0614A").cgColor, UIColor(hex: "#D4724A").cgColor]
     }
     static var successGradientPair: [CGColor] {
-        [auroraGreen.cgColor, UIColor(hex: "#00C853").cgColor]
+        [UIColor(hex: "#4A8C6F").cgColor, UIColor(hex: "#3D7A5F").cgColor]
     }
 
     // MARK: - Divider & Border
-    static let hairlineBorder     = UIColor.white.withAlphaComponent(0.08)
-    static let activeBorder       = electricCyan.withAlphaComponent(0.6)
+    static let hairlineBorder     = UIColor(hex: "#1C2B22").withAlphaComponent(0.10)
+    static let activeBorder       = UIColor(hex: "#3D7A5F").withAlphaComponent(0.55)
 
     // MARK: - Apply global theme
     static func applyGlobalTheme() {
@@ -63,12 +63,12 @@ enum ChromaSpectrum {
             UINavigationBar.appearance().standardAppearance = appearance
             UINavigationBar.appearance().scrollEdgeAppearance = appearance
         }
-        UINavigationBar.appearance().barStyle = .black
+        UINavigationBar.appearance().barStyle = .default
         UINavigationBar.appearance().tintColor = electricCyan
 
-        UITabBar.appearance().barStyle = .black
+        UITabBar.appearance().barStyle = .default
         UITabBar.appearance().isTranslucent = true
-        UITabBar.appearance().backgroundColor = voidSurface
+        UITabBar.appearance().backgroundColor = deepCardBackground
         UITabBar.appearance().tintColor = electricCyan
         UITabBar.appearance().unselectedItemTintColor = subduedText
 

@@ -148,14 +148,14 @@ final class SpectrumComparisonSanctuary: UIViewController {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
 
-            let kernelA = AvalancheKernel(parameterManifest: configA)
-            let kernelB = AvalancheKernel(parameterManifest: configB)
+            let kernelA = CascadeSimulator(config: configA)
+            let kernelB = CascadeSimulator(config: configB)
 
-            let outcomesA = kernelA.executeBatch()
-            let outcomesB = kernelB.executeBatch()
+            let outcomesA = kernelA.runBatch()
+            let outcomesB = kernelB.runBatch()
 
-            let metricsA = kernelA.computeMetrics(from: outcomesA)
-            let metricsB = kernelB.computeMetrics(from: outcomesB)
+            let metricsA = ReportBuilder.shared.build(from: outcomesA, config: configA)
+            let metricsB = ReportBuilder.shared.build(from: outcomesB, config: configB)
 
             DispatchQueue.main.async {
                 self.compareButton.setTitle("Compare Configurations", for: .normal)
@@ -197,34 +197,34 @@ final class SpectrumComparisonSanctuary: UIViewController {
         diffStack.addArrangedSubview(title)
 
         diffStack.addArrangedSubview(buildDiffRow(
-            metric: "Avg Chain",
-            valueA: metricsA.formattedMeanTorrentLength,
-            valueB: metricsB.formattedMeanTorrentLength
+            metric: "Avg Depth",
+            valueA: metricsA.formattedMeanDepth,
+            valueB: metricsB.formattedMeanDepth
         ))
         diffStack.addArrangedSubview(buildDiffRow(
-            metric: "Burst Rate (≥3)",
-            valueA: metricsA.formattedBurstFrequency,
-            valueB: metricsB.formattedBurstFrequency
+            metric: "Resonance (≥3)",
+            valueA: metricsA.formattedResonanceRate,
+            valueB: metricsB.formattedResonanceRate
         ))
         diffStack.addArrangedSubview(buildDiffRow(
-            metric: "Large Cascade (≥5)",
-            valueA: metricsA.formattedLargeCascadeRate,
-            valueB: metricsB.formattedLargeCascadeRate
+            metric: "Deep Cascade (≥5)",
+            valueA: metricsA.formattedDeepCascadeRate,
+            valueB: metricsB.formattedDeepCascadeRate
         ))
         diffStack.addArrangedSubview(buildDiffRow(
-            metric: "Max Chain",
-            valueA: "\(metricsA.peakTorrentLength)",
-            valueB: "\(metricsB.peakTorrentLength)"
+            metric: "Peak Depth",
+            valueA: "\(metricsA.peakPropagationDepth)",
+            valueB: "\(metricsB.peakPropagationDepth)"
         ))
         diffStack.addArrangedSubview(buildDiffRow(
-            metric: "RTP",
+            metric: "Energy Ratio",
             valueA: metricsA.formattedReturnRatio,
             valueB: metricsB.formattedReturnRatio
         ))
         diffStack.addArrangedSubview(buildDiffRow(
-            metric: "Detonation Index",
-            valueA: NumericFormatter.decimal(metricsA.detonationIndex),
-            valueB: NumericFormatter.decimal(metricsB.detonationIndex)
+            metric: "Cascade Index",
+            valueA: NumericFormatter.decimal(metricsA.cascadeIndex),
+            valueB: NumericFormatter.decimal(metricsB.cascadeIndex)
         ))
 
         comparisonInsightLabel.text = InsightEngine.shared.generateComparisonSummary(left: metricsA, right: metricsB).combinedText
@@ -334,7 +334,7 @@ private final class ComparisonCardView: UIView {
     }
 
     func populateSummary(config: ParameterManifest) {
-        configSummary.text = "\(config.columnSpan)x\(config.rowDepth) · \(config.eliminationRule.descriptor)\n\(config.amplificationKind.descriptor) · \(NumericFormatter.compactCount(config.iterationCount)) spins"
+        configSummary.text = "\(config.columnSpan)×\(config.rowDepth) · \(config.propagationRule.label)\n\(config.amplitudeMode.label) · \(NumericFormatter.compactCount(config.sampleCount)) samples"
     }
 
     @objc private func didTapConfigure() {

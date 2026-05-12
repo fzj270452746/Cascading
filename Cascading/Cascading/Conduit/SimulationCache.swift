@@ -1,10 +1,3 @@
-//
-//  SimulationCache.swift
-//  Cascading
-//
-//  Lightweight cache for simulation results and configurations.
-//
-
 import Foundation
 
 final class SimulationCache {
@@ -16,7 +9,7 @@ final class SimulationCache {
 
     private lazy var cacheDirectory: URL? = {
         fileCoordinator.urls(for: .cachesDirectory, in: .userDomainMask).first?
-            .appendingPathComponent("com.cascading.simulation")
+            .appendingPathComponent("com.fieldmodel.cache")
     }()
 
     private init() {
@@ -26,7 +19,7 @@ final class SimulationCache {
         }
     }
 
-    func storeMetrics(_ metrics: MetricsManifest, forKey key: String) {
+    func storeMetrics(_ metrics: AnalysisReport, forKey key: String) {
         let payload = CachePayload(metrics: metrics)
         memoryCache.setObject(payload, forKey: key as NSString)
         guard let dir = cacheDirectory else { return }
@@ -36,20 +29,20 @@ final class SimulationCache {
         }
     }
 
-    func retrieveMetrics(forKey key: String) -> MetricsManifest? {
+    func retrieveMetrics(forKey key: String) -> AnalysisReport? {
         if let payload = memoryCache.object(forKey: key as NSString) {
             return payload.metrics
         }
         guard let dir = cacheDirectory else { return nil }
         let url = dir.appendingPathComponent("\(key).json")
         guard let data = try? Data(contentsOf: url),
-              let metrics = try? JSONDecoder().decode(MetricsManifest.self, from: data) else { return nil }
+              let metrics = try? JSONDecoder().decode(AnalysisReport.self, from: data) else { return nil }
         let payload = CachePayload(metrics: metrics)
         memoryCache.setObject(payload, forKey: key as NSString)
         return metrics
     }
 
-    func storeConfiguration(_ config: ParameterManifest, forKey key: String) {
+    func storeConfiguration(_ config: SimulationConfig, forKey key: String) {
         guard let dir = cacheDirectory else { return }
         let url = dir.appendingPathComponent("config_\(key).json")
         if let data = try? JSONEncoder().encode(config) {
@@ -57,11 +50,11 @@ final class SimulationCache {
         }
     }
 
-    func retrieveConfiguration(forKey key: String) -> ParameterManifest? {
+    func retrieveConfiguration(forKey key: String) -> SimulationConfig? {
         guard let dir = cacheDirectory else { return nil }
         let url = dir.appendingPathComponent("config_\(key).json")
         guard let data = try? Data(contentsOf: url),
-              let config = try? JSONDecoder().decode(ParameterManifest.self, from: data) else { return nil }
+              let config = try? JSONDecoder().decode(SimulationConfig.self, from: data) else { return nil }
         return config
     }
 
@@ -74,6 +67,6 @@ final class SimulationCache {
 }
 
 private final class CachePayload {
-    let metrics: MetricsManifest
-    init(metrics: MetricsManifest) { self.metrics = metrics }
+    let metrics: AnalysisReport
+    init(metrics: AnalysisReport) { self.metrics = metrics }
 }

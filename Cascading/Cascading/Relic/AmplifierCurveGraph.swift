@@ -27,13 +27,13 @@ final class AmplifierCurveGraph: UIView {
 
         curveLayer.fillColor = UIColor.clear.cgColor
         curveLayer.strokeColor = ChromaSpectrum.electricCyan.cgColor
-        curveLayer.lineWidth = 3
+        curveLayer.lineWidth = 2.5
         curveLayer.lineCap = .round
         curveLayer.lineJoin = .round
-        curveLayer.shadowColor = ChromaSpectrum.electricCyan.cgColor
-        curveLayer.shadowOpacity = 0.6
-        curveLayer.shadowRadius = 6
-        curveLayer.shadowOffset = .zero
+        curveLayer.shadowColor = ChromaSpectrum.primaryText.cgColor
+        curveLayer.shadowOpacity = 0.08
+        curveLayer.shadowRadius = 3
+        curveLayer.shadowOffset = CGSize(width: 0, height: 1)
         layer.addSublayer(curveLayer)
 
         pointLayer.fillColor = ChromaSpectrum.neonMagenta.cgColor

@@ -1,10 +1,3 @@
-//
-//  SimulationProject.swift
-//  Cascading
-//
-//  Persisted project entity for reusable simulation workspaces.
-//
-
 import Foundation
 
 struct SimulationProject: Codable, Identifiable {
@@ -12,16 +5,16 @@ struct SimulationProject: Codable, Identifiable {
     var name: String
     let createdAt: Date
     var updatedAt: Date
-    var configuration: ParameterManifest
-    var latestMetrics: MetricsManifest?
+    var configuration: SimulationConfig
+    var latestMetrics: AnalysisReport?
 
     init(
         id: UUID = UUID(),
         name: String,
         createdAt: Date = Date(),
         updatedAt: Date = Date(),
-        configuration: ParameterManifest,
-        latestMetrics: MetricsManifest? = nil
+        configuration: SimulationConfig,
+        latestMetrics: AnalysisReport? = nil
     ) {
         self.id = id
         self.name = name

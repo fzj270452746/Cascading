@@ -23,21 +23,21 @@ final class TorrentSimulatorSanctuary: UIViewController {
     private let quickStatsStrip = UIStackView()
 
     // MARK: - Engine
-    private var parameterManifest = ParameterManifest()
-    private var avalKernel: AvalancheKernel!
-    private var currentMetrics: MetricsManifest?
+    private var config = SimulationConfig()
+    private var simulator: CascadeSimulator!
+    private var currentReport: AnalysisReport?
 
     private var isSimulating = false
-    private var simulationOutcomes: [TorrentOutcome] = []
+    private var runResults: [PropagationResult] = []
     private var displayLink: CADisplayLink?
-    private var animationQueue: [TorrentOutcome] = []
+    private var animationQueue: [PropagationResult] = []
     private var animationIndex = 0
 
     // MARK: - Init
     init() {
         latticeGridView = LatticeGridView(
-            columnSpan: parameterManifest.columnSpan,
-            rowDepth: parameterManifest.rowDepth
+            columnSpan: config.columnSpan,
+            rowDepth: config.rowDepth
         )
         super.init(nibName: nil, bundle: nil)
     }
@@ -50,7 +50,7 @@ final class TorrentSimulatorSanctuary: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = ChromaSpectrum.abyssBackground
-        avalKernel = AvalancheKernel(parameterManifest: parameterManifest)
+        simulator = CascadeSimulator(config: config)
         configureScrollContainer()
         configureHeaderPanel()
         configureLatticeArea()
@@ -116,13 +116,13 @@ final class TorrentSimulatorSanctuary: UIViewController {
         headerPanel.layer.borderColor = ChromaSpectrum.hairlineBorder.cgColor
         headerPanel.translatesAutoresizingMaskIntoConstraints = false
 
-        titleBanner.text = "Avalanche Torrent"
+        titleBanner.text = "Cascade Field"
         titleBanner.font = TypographyDeck.primaryTitle
         titleBanner.textColor = ChromaSpectrum.primaryText
 
         iterationCountLabel.font = TypographyDeck.caption
         iterationCountLabel.textColor = ChromaSpectrum.subduedText
-        iterationCountLabel.text = "Iterations: \(NumericFormatter.compactCount(parameterManifest.iterationCount))"
+        iterationCountLabel.text = "Samples: \(NumericFormatter.compactCount(config.sampleCount))"
 
         let labelStack = UIStackView.ornateColumn(spacing: 2)
         labelStack.addArrangedSubview(titleBanner)
@@ -143,8 +143,8 @@ final class TorrentSimulatorSanctuary: UIViewController {
 
     // MARK: - Lattice Grid
     private func configureLatticeArea() {
-        let cols = parameterManifest.columnSpan
-        let rows = parameterManifest.rowDepth
+        let cols = config.columnSpan
+        let rows = config.rowDepth
         let cellSize = DimensionAnchors.latticeCellSize(columns: cols)
         let gap = DimensionAnchors.microSpacing
         let pad = DimensionAnchors.petiteSpacing
@@ -184,10 +184,10 @@ final class TorrentSimulatorSanctuary: UIViewController {
         contentStack.addArrangedSubview(wrapper)
 
         // Initial random lattice
-        let initialLattice = LatticeGenerator(
-            columnSpan: parameterManifest.columnSpan,
-            rowDepth: parameterManifest.rowDepth,
-            glyphWeights: parameterManifest.glyphOccurrenceWeights
+        let initialLattice = FieldInitializer(
+            columnSpan: config.columnSpan,
+            rowDepth: config.rowDepth,
+            particleWeights: config.particleDistribution
         ).spawnLattice()
         latticeGridView.refresh(with: initialLattice)
     }
@@ -201,11 +201,11 @@ final class TorrentSimulatorSanctuary: UIViewController {
 
         currentChainCounter.font = TypographyDeck.statMedium
         currentChainCounter.textColor = ChromaSpectrum.electricCyan
-        currentChainCounter.text = "Chain: 0"
+        currentChainCounter.text = "Depth: 0"
 
         currentWinDisplay.font = TypographyDeck.statMedium
         currentWinDisplay.textColor = ChromaSpectrum.solarFlare
-        currentWinDisplay.text = "Win: 0.00"
+        currentWinDisplay.text = "Amplitude: 0.00"
 
         multiplierPill.backgroundColor = ChromaSpectrum.plasmaViolet.withAlphaComponent(0.25)
         multiplierPill.layer.cornerRadius = DimensionAnchors.subtleRadius
@@ -257,9 +257,9 @@ final class TorrentSimulatorSanctuary: UIViewController {
         quickStatsStrip.distribution = .fillEqually
         contentStack.addArrangedSubview(quickStatsStrip)
 
-        buildStatCard(title: "Avg Chain", value: "--", color: ChromaSpectrum.electricCyan, index: 0)
-        buildStatCard(title: "Burst Rate", value: "--", color: ChromaSpectrum.auroraGreen, index: 1)
-        buildStatCard(title: "Max Chain", value: "--", color: ChromaSpectrum.solarFlare, index: 2)
+        buildStatCard(title: "Avg Depth", value: "--", color: ChromaSpectrum.electricCyan, index: 0)
+        buildStatCard(title: "Resonance", value: "--", color: ChromaSpectrum.auroraGreen, index: 1)
+        buildStatCard(title: "Peak Depth", value: "--", color: ChromaSpectrum.solarFlare, index: 2)
     }
 
     private func buildStatCard(title: String, value: String, color: UIColor, index: Int) {
@@ -293,7 +293,7 @@ final class TorrentSimulatorSanctuary: UIViewController {
 
     // MARK: - Execute Button
     private func configureExecuteButton() {
-        executeButton.setTitle("Invoke Torrent", for: .normal)
+        executeButton.setTitle("Run Simulation", for: .normal)
         executeButton.titleLabel?.font = TypographyDeck.bodyLarge
         executeButton.setTitleColor(ChromaSpectrum.primaryText, for: .normal)
         executeButton.backgroundColor = .clear
@@ -319,12 +319,12 @@ final class TorrentSimulatorSanctuary: UIViewController {
 
     // MARK: - Simulation
     @objc private func handleConfigurationUpdate(_ notification: Notification) {
-        guard let newConfig = notification.object as? ParameterManifest else { return }
-        parameterManifest = newConfig
-        avalKernel = AvalancheKernel(parameterManifest: parameterManifest)
-        iterationCountLabel.text = "Iterations: \(NumericFormatter.compactCount(parameterManifest.iterationCount))"
-        simulationOutcomes = []
-        currentMetrics = nil
+        guard let newConfig = notification.object as? SimulationConfig else { return }
+        config = newConfig
+        simulator = CascadeSimulator(config: config)
+        iterationCountLabel.text = "Samples: \(NumericFormatter.compactCount(config.sampleCount))"
+        runResults = []
+        currentReport = nil
     }
 
     @objc private func invokeTorrentSimulation() {
@@ -334,32 +334,32 @@ final class TorrentSimulatorSanctuary: UIViewController {
         executeButton.alpha = 0.6
 
         // Run initial 5 spins for animation, rest in background
-        let visualCount = min(5, parameterManifest.iterationCount / 100)
-        let totalCount = parameterManifest.iterationCount
+        let visualCount = min(5, config.sampleCount / 100)
+        let totalCount = config.sampleCount
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
-            let allOutcomes = self.avalKernel.executeBatch(iterationCount: totalCount)
-            let metrics = self.avalKernel.computeMetrics(from: allOutcomes)
+            let allResults = self.simulator.runBatch(count: totalCount)
+            let report = ReportBuilder.shared.build(from: allResults, config: self.config)
 
             DispatchQueue.main.async {
-                self.simulationOutcomes = allOutcomes
-                self.currentMetrics = metrics
+                self.runResults = allResults
+                self.currentReport = report
                 self.isSimulating = false
-                self.executeButton.setTitle("Invoke Torrent", for: .normal)
+                self.executeButton.setTitle("Run Simulation", for: .normal)
                 self.executeButton.alpha = 1.0
-                SimulationCache.shared.storeConfiguration(self.parameterManifest, forKey: "current")
-                SimulationCache.shared.storeMetrics(metrics, forKey: "latest")
+                SimulationCache.shared.storeConfiguration(self.config, forKey: "current")
+                SimulationCache.shared.storeMetrics(report, forKey: "latest")
                 let projectName = ProjectRepository.shared.fetchProjects().first?.name
-                let record = SimulationRecord(projectName: projectName, configuration: self.parameterManifest, metrics: metrics)
+                let record = SimulationRecord(projectName: projectName, configuration: self.config, metrics: report)
                 SimulationHistoryRepository.shared.appendRecord(record)
-                self.updateStatisticsDisplay(with: metrics)
-                self.animateSampleOutcomes(Array(allOutcomes.prefix(visualCount)))
+                self.updateStatisticsDisplay(with: report)
+                self.animateSampleOutcomes(Array(allResults.prefix(visualCount)))
             }
         }
     }
 
-    private func animateSampleOutcomes(_ outcomes: [TorrentOutcome]) {
+    private func animateSampleOutcomes(_ outcomes: [PropagationResult]) {
         animationQueue = outcomes
         animationIndex = 0
         playNextAnimation()
@@ -368,8 +368,8 @@ final class TorrentSimulatorSanctuary: UIViewController {
     private func playNextAnimation() {
         guard animationIndex < animationQueue.count else {
             // Show final metrics dialog
-            if let metrics = currentMetrics {
-                showTorrentCompleteModal(metrics: metrics)
+            if let report = currentReport {
+                showSimulationCompleteModal(report: report)
             }
             return
         }
@@ -378,8 +378,8 @@ final class TorrentSimulatorSanctuary: UIViewController {
         animationIndex += 1
 
         // Update UI
-        currentChainCounter.text = "Chain: \(outcome.torrentChainCount)"
-        currentWinDisplay.text = "Win: \(NumericFormatter.currency(outcome.cumulativePrize))"
+        currentChainCounter.text = "Depth: \(outcome.propagationDepth)"
+        currentWinDisplay.text = "Amplitude: \(NumericFormatter.currency(outcome.totalAmplitude))"
         multiplierLabel.text = "x\(outcome.peakChainMultiplier)"
 
         if let first = outcome.amplificationSequence.last {
@@ -390,7 +390,7 @@ final class TorrentSimulatorSanctuary: UIViewController {
 
         // Update grid with initial state
         let lattice = outcome.initialLatticeState.map { row in
-            row.compactMap { GlyphToken(rawValue: $0) }
+            row.compactMap { ParticleVariant(rawValue: $0) }
         }
         latticeGridView.refresh(with: lattice)
         latticeGridView.animateRefill()
@@ -400,15 +400,15 @@ final class TorrentSimulatorSanctuary: UIViewController {
         }
     }
 
-    private func updateStatisticsDisplay(with metrics: MetricsManifest) {
-        iterationCountLabel.text = "Iterations: \(NumericFormatter.compactCount(metrics.totalIterations))"
+    private func updateStatisticsDisplay(with report: AnalysisReport) {
+        iterationCountLabel.text = "Samples: \(NumericFormatter.compactCount(report.totalSamples))"
 
-        updateQuickStat(index: 0, value: metrics.formattedMeanTorrentLength)
-        updateQuickStat(index: 1, value: metrics.formattedBurstFrequency)
-        updateQuickStat(index: 2, value: "\(metrics.peakTorrentLength)")
+        updateQuickStat(index: 0, value: report.formattedMeanDepth)
+        updateQuickStat(index: 1, value: report.formattedResonanceRate)
+        updateQuickStat(index: 2, value: "\(report.peakPropagationDepth)")
 
-        currentChainCounter.text = "Chain: --"
-        currentWinDisplay.text = "Win: --"
+        currentChainCounter.text = "Depth: --"
+        currentWinDisplay.text = "Amplitude: --"
         multiplierLabel.text = "x1"
     }
 
@@ -418,18 +418,18 @@ final class TorrentSimulatorSanctuary: UIViewController {
         }
     }
 
-    private func showTorrentCompleteModal(metrics: MetricsManifest) {
+    private func showSimulationCompleteModal(report: AnalysisReport) {
         OrnateModal.present(
             in: view,
-            title: "Torrent Complete",
+            title: "Simulation Complete",
             message: """
-            \(NumericFormatter.compactCount(metrics.totalIterations)) iterations finished.
+            \(NumericFormatter.compactCount(report.totalSamples)) samples processed.
 
-            Avg Chain: \(metrics.formattedMeanTorrentLength)
-            Burst Rate (≥3): \(metrics.formattedBurstFrequency)
-            Peak Chain: \(metrics.peakTorrentLength)
-            Peak Win: \(NumericFormatter.currency(metrics.peakSingleIterationPrize))
-            RTP: \(metrics.formattedReturnRatio)
+            Avg Depth: \(report.formattedMeanDepth)
+            Resonance Rate (≥3): \(report.formattedResonanceRate)
+            Peak Depth: \(report.peakPropagationDepth)
+            Peak Amplitude: \(NumericFormatter.currency(report.peakSingleRunAmplitude))
+            Energy Ratio: \(report.formattedReturnRatio)
             """,
             confirmTitle: "View Details",
             cancelTitle: "Dismiss",

@@ -33,9 +33,13 @@ final class LatticeGridView: UIView {
     private func configureGrid() {
         backgroundColor = ChromaSpectrum.voidSurface
         layer.cornerRadius = DimensionAnchors.standardRadius
-        layer.borderWidth = 1
+        layer.borderWidth = 0.5
         layer.borderColor = ChromaSpectrum.hairlineBorder.cgColor
-        applyNeonGlow(color: ChromaSpectrum.electricCyan, radius: 12, opacity: 0.15)
+        layer.shadowColor = ChromaSpectrum.primaryText.cgColor
+        layer.shadowOpacity = 0.06
+        layer.shadowRadius = 8
+        layer.shadowOffset = CGSize(width: 0, height: 2)
+        layer.masksToBounds = false
 
         stackView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stackView)

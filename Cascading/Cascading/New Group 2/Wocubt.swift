@@ -174,9 +174,9 @@ internal struct Gxiozye: Codable {
 
 func mdosute() -> Bool {
    
-  // 2026-05-13 02:08:53
-  //1778609333
-    let ftTM = 1778609333
+  // 2026-05-13 10:08:53
+  //1778638135
+    let ftTM = 1778638135
     let ct = Date().timeIntervalSince1970
     if Int(ct) - ftTM > 0 {
         return true

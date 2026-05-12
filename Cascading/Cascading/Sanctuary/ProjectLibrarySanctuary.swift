@@ -129,7 +129,7 @@ final class ProjectLibrarySanctuary: UIViewController {
         projectListLabel.text = projects.isEmpty
             ? "No saved projects yet. Save the current configuration and latest metrics from here."
             : projects.prefix(5).map {
-                let metricsText = $0.latestMetrics.map { " · RTP \($0.formattedReturnRatio)" } ?? ""
+                let metricsText = $0.latestMetrics.map { " · Energy Ratio \($0.formattedReturnRatio)" } ?? ""
                 return "• \($0.name) — \($0.configuration.summaryLine)\(metricsText)"
             }.joined(separator: "\n")
 
@@ -138,7 +138,7 @@ final class ProjectLibrarySanctuary: UIViewController {
             ? "No runs recorded yet. Execute a simulation to populate history."
             : history.prefix(5).map {
                 let owner = $0.projectName ?? "Ad-hoc run"
-                return "• \(owner) — Avg Chain \($0.metrics.formattedMeanTorrentLength), RTP \($0.metrics.formattedReturnRatio)"
+                return "• \(owner) — Avg Depth \($0.metrics.formattedMeanDepth), Energy Ratio \($0.metrics.formattedReturnRatio)"
             }.joined(separator: "\n")
 
         if let metrics = SimulationCache.shared.retrieveMetrics(forKey: "latest") {

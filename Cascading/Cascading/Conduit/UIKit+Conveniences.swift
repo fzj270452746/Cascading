@@ -9,7 +9,7 @@ import UIKit
 
 extension UIView {
 
-    func adornWithGradientBorder(colors: [CGColor], lineWidth: CGFloat = 2, cornerRadius: CGFloat = 12) {
+    func adornWithGradientBorder(colors: [CGColor], lineWidth: CGFloat = 1.5, cornerRadius: CGFloat = 12) {
         layer.cornerRadius = cornerRadius
         let gradient = CAGradientLayer()
         gradient.colors = colors
@@ -27,23 +27,24 @@ extension UIView {
         layer.addSublayer(gradient)
     }
 
+    // Replaces neon glow with a soft, natural drop shadow.
     func applyNeonGlow(color: UIColor = ChromaSpectrum.electricCyan, radius: CGFloat = 8, opacity: Float = 0.6) {
-        layer.shadowColor = color.cgColor
-        layer.shadowRadius = radius
-        layer.shadowOpacity = opacity
-        layer.shadowOffset = .zero
+        layer.shadowColor = ChromaSpectrum.primaryText.cgColor
+        layer.shadowRadius = min(radius * 0.5, 6)
+        layer.shadowOpacity = min(opacity * 0.25, 0.12)
+        layer.shadowOffset = CGSize(width: 0, height: 2)
         layer.masksToBounds = false
     }
 
     func applyGlassmorphicSurface() {
-        backgroundColor = ChromaSpectrum.deepCardBackground.withAlphaComponent(0.75)
+        backgroundColor = ChromaSpectrum.deepCardBackground
         layer.cornerRadius = DimensionAnchors.standardRadius
         layer.borderWidth = 0.5
         layer.borderColor = ChromaSpectrum.hairlineBorder.cgColor
-        layer.shadowColor = UIColor.black.cgColor
-        layer.shadowOpacity = 0.3
-        layer.shadowRadius = 10
-        layer.shadowOffset = CGSize(width: 0, height: 4)
+        layer.shadowColor = ChromaSpectrum.primaryText.cgColor
+        layer.shadowOpacity = 0.07
+        layer.shadowRadius = 8
+        layer.shadowOffset = CGSize(width: 0, height: 3)
         layer.masksToBounds = false
     }
 }
@@ -54,7 +55,7 @@ extension UIButton {
         let button = UIButton(type: .custom)
         button.setTitle(title, for: .normal)
         button.titleLabel?.font = TypographyDeck.bodyLarge
-        button.setTitleColor(ChromaSpectrum.primaryText, for: .normal)
+        button.setTitleColor(.white, for: .normal)
         button.layer.cornerRadius = DimensionAnchors.pillRadius
         button.clipsToBounds = true
         insertGradientBackground(for: button, colors: gradientColors)
@@ -66,7 +67,7 @@ extension UIButton {
         let button = UIButton(type: .custom)
         button.setTitle(title, for: .normal)
         button.titleLabel?.font = TypographyDeck.body
-        button.setTitleColor(ChromaSpectrum.primaryText, for: .normal)
+        button.setTitleColor(.white, for: .normal)
         button.layer.cornerRadius = DimensionAnchors.subtleRadius
         button.clipsToBounds = true
         insertGradientBackground(for: button, colors: gradientColors)

@@ -220,32 +220,32 @@ class CartographicQuartz: UIView {
     private func configureVarnish() {
         backgroundColor = .clear
         layer.cornerRadius = 12
-        layer.shadowColor = UIColor.black.withAlphaComponent(0.3).cgColor
-        layer.shadowOffset = CGSize(width: 2, height: 3)
+        layer.shadowColor = UIColor(white: 0.2, alpha: 1.0).cgColor
+        layer.shadowOffset = CGSize(width: 0, height: 2)
         layer.shadowRadius = 4
-        layer.shadowOpacity = 0.6
-        
+        layer.shadowOpacity = 0.12
+
         let basePlane = UIView(frame: bounds)
-        basePlane.backgroundColor = UIColor(white: 0.15, alpha: 1.0)
+        basePlane.backgroundColor = UIColor(white: 0.94, alpha: 1.0)
         basePlane.layer.cornerRadius = 10
         basePlane.clipsToBounds = true
         addSubview(basePlane)
-        
+
         let terraPaint = UIView(frame: bounds.insetBy(dx: 4, dy: 4))
-        terraPaint.backgroundColor = UIColor(white: 0.25, alpha: 1.0)
+        terraPaint.backgroundColor = UIColor(white: 0.98, alpha: 1.0)
         terraPaint.layer.cornerRadius = 8
         basePlane.addSubview(terraPaint)
-        
+
         drawPerimeterDecorations(on: terraPaint)
         addEmblematicGlyphs(on: terraPaint)
-        
+
         if relic.possessesBeacon {
             let beconLight = UIView(frame: CGRect(x: bounds.width-20, y: 4, width: 16, height: 16))
-            beconLight.backgroundColor = UIColor.systemYellow
+            beconLight.backgroundColor = UIColor(hex: "#C8922A")
             beconLight.layer.cornerRadius = 8
-            beconLight.layer.shadowRadius = 4
-            beconLight.layer.shadowOpacity = 0.9
-            beconLight.layer.shadowColor = UIColor.orange.cgColor
+            beconLight.layer.shadowRadius = 3
+            beconLight.layer.shadowOpacity = 0.20
+            beconLight.layer.shadowColor = UIColor(hex: "#C8922A").cgColor
             addSubview(beconLight)
         }
         if relic.possessesGoalpost {
@@ -273,17 +273,17 @@ class CartographicQuartz: UIView {
     
     private func addEmblematicGlyphs(on host: UIView) {
         let emblem = UIImageView(image: UIImage(systemName: "hexagon.fill"))
-        emblem.tintColor = UIColor.white.withAlphaComponent(0.2)
+        emblem.tintColor = UIColor(white: 0.75, alpha: 1.0)
         emblem.frame = CGRect(x: bounds.width/2-12, y: bounds.height/2-12, width: 24, height: 24)
         host.addSubview(emblem)
-        
+
         let edgeIcons = [(relic.zenithFringe, CGPoint(x: bounds.width/2, y: 12)),
                          (relic.nadirFringe, CGPoint(x: bounds.width/2, y: bounds.height-18)),
                          (relic.dexterFringe, CGPoint(x: bounds.width-18, y: bounds.height/2)),
                          (relic.sinisterFringe, CGPoint(x: 12, y: bounds.height/2))]
         for (type, position) in edgeIcons {
             let icon = UIImageView(image: UIImage(systemName: type.iconSymbol))
-            icon.tintColor = .white
+            icon.tintColor = UIColor(white: 0.35, alpha: 1.0)
             icon.frame = CGRect(origin: CGPoint(x: position.x-8, y: position.y-8), size: CGSize(width: 16, height: 16))
             host.addSubview(icon)
         }
@@ -341,28 +341,28 @@ class FractalOdysseyCanvas: UIView, UIGestureRecognizerDelegate {
         
         handContainer = UIView()
         handContainer.translatesAutoresizingMaskIntoConstraints = false
-        handContainer.backgroundColor = UIColor(white: 0.1, alpha: 0.7)
+        handContainer.backgroundColor = UIColor(white: 0.96, alpha: 1.0)
         handContainer.layer.cornerRadius = 28
-        handContainer.layer.borderWidth = 1
-        handContainer.layer.borderColor = UIColor(white: 0.4, alpha: 0.6).cgColor
+        handContainer.layer.borderWidth = 0.5
+        handContainer.layer.borderColor = UIColor(white: 0.80, alpha: 1.0).cgColor
         addSubview(handContainer)
-        
+
         guidanceBanner = UILabel()
         guidanceBanner.translatesAutoresizingMaskIntoConstraints = false
         guidanceBanner.text = "Arrange shards to reach the sacred star ✨"
         guidanceBanner.font = UIFont(name: "ChalkboardSE-Regular", size: 14) ?? UIFont.boldSystemFont(ofSize: 14)
-        guidanceBanner.textColor = UIColor(white: 0.9, alpha: 1.0)
+        guidanceBanner.textColor = UIColor(white: 0.25, alpha: 1.0)
         guidanceBanner.textAlignment = .center
-        guidanceBanner.backgroundColor = UIColor(white: 0.0, alpha: 0.5)
+        guidanceBanner.backgroundColor = UIColor(white: 0.92, alpha: 1.0)
         guidanceBanner.layer.cornerRadius = 12
         guidanceBanner.clipsToBounds = true
         addSubview(guidanceBanner)
-        
+
         progressBadge = UILabel()
         progressBadge.translatesAutoresizingMaskIntoConstraints = false
         progressBadge.font = UIFont.monospacedDigitSystemFont(ofSize: 12, weight: .bold)
-        progressBadge.textColor = .systemYellow
-        progressBadge.backgroundColor = UIColor(white: 0.0, alpha: 0.6)
+        progressBadge.textColor = UIColor(hex: "#C8922A")
+        progressBadge.backgroundColor = UIColor(white: 0.92, alpha: 1.0)
         progressBadge.textAlignment = .center
         progressBadge.layer.cornerRadius = 10
         progressBadge.clipsToBounds = true
@@ -633,37 +633,43 @@ class FractalOdysseyCanvas: UIView, UIGestureRecognizerDelegate {
         let goal = boardSpan * boardSpan / 3
         progressBadge.text = "Fragments: \(deployed)/\(goal+3)"
         if celestialLoom.harvestAllBeacons().count > 1 {
-            progressBadge.backgroundColor = UIColor.systemGreen.withAlphaComponent(0.7)
+            progressBadge.backgroundColor = UIColor.systemGreen.withAlphaComponent(0.25)
         } else {
-            progressBadge.backgroundColor = UIColor(white: 0.0, alpha: 0.6)
+            progressBadge.backgroundColor = UIColor(white: 0.92, alpha: 1.0)
         }
     }
     
     private func displayConquestCelebration() {
         guard triumphOverlay == nil else { return }
         let modalBack = UIView(frame: bounds)
-        modalBack.backgroundColor = UIColor.black.withAlphaComponent(0.85)
+        modalBack.backgroundColor = UIColor.black.withAlphaComponent(0.45)
         modalBack.alpha = 0
         let celebrant = UIView(frame: CGRect(x: bounds.width/2-120, y: bounds.height/2-80, width: 240, height: 160))
-        celebrant.backgroundColor = UIColor(red: 0.2, green: 0.15, blue: 0.25, alpha: 1.0)
-        celebrant.layer.cornerRadius = 32
-        celebrant.layer.borderWidth = 2
-        celebrant.layer.borderColor = UIColor.cyan.cgColor
-        let winLabel = UILabel(frame: CGRect(x: 20, y: 30, width: 200, height: 40))
+        celebrant.backgroundColor = UIColor(white: 0.99, alpha: 1.0)
+        celebrant.layer.cornerRadius = 20
+        celebrant.layer.borderWidth = 0.5
+        celebrant.layer.borderColor = UIColor(white: 0.80, alpha: 1.0).cgColor
+        celebrant.layer.shadowColor = UIColor(white: 0.2, alpha: 1.0).cgColor
+        celebrant.layer.shadowOpacity = 0.12
+        celebrant.layer.shadowRadius = 12
+        celebrant.layer.shadowOffset = CGSize(width: 0, height: 4)
+        let winLabel = UILabel(frame: CGRect(x: 20, y: 24, width: 200, height: 40))
         winLabel.text = "✨ Pilgrimage Fulfilled ✨"
-        winLabel.font = UIFont(name: "Papyrus", size: 18) ?? UIFont.boldSystemFont(ofSize: 18)
-        winLabel.textColor = .yellow
+        winLabel.font = UIFont.boldSystemFont(ofSize: 17)
+        winLabel.textColor = UIColor(hex: "#1C2B22")
         winLabel.textAlignment = .center
-        let info = UILabel(frame: CGRect(x: 20, y: 80, width: 200, height: 50))
+        let info = UILabel(frame: CGRect(x: 20, y: 72, width: 200, height: 50))
         info.text = "You connected the sacred terminus!\nA new horizon awaits."
         info.numberOfLines = 2
-        info.font = UIFont.systemFont(ofSize: 12)
-        info.textColor = .white
+        info.font = UIFont.systemFont(ofSize: 13)
+        info.textColor = UIColor(hex: "#7A8A80")
         info.textAlignment = .center
-        let resetBtn = UIButton(frame: CGRect(x: 60, y: 120, width: 120, height: 32))
+        let resetBtn = UIButton(frame: CGRect(x: 50, y: 118, width: 140, height: 34))
         resetBtn.setTitle("Continue Journey", for: .normal)
-        resetBtn.backgroundColor = UIColor.systemIndigo
-        resetBtn.layer.cornerRadius = 16
+        resetBtn.setTitleColor(.white, for: .normal)
+        resetBtn.titleLabel?.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
+        resetBtn.backgroundColor = UIColor(hex: "#3D7A5F")
+        resetBtn.layer.cornerRadius = 17
         resetBtn.addTarget(self, action: #selector(dismissVictoryAndReset), for: .touchUpInside)
         celebrant.addSubview(winLabel)
         celebrant.addSubview(info)
@@ -722,14 +728,14 @@ class HandRelicCard: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) not implemented") }
     
     private func buildGlimmeringSurface() {
-        backgroundColor = UIColor(white: 0.18, alpha: 1.0)
+        backgroundColor = UIColor(white: 0.95, alpha: 1.0)
         layer.cornerRadius = 16
-        layer.shadowOpacity = 0.5
+        layer.shadowOpacity = 0.10
         layer.shadowRadius = 3
-        layer.shadowOffset = CGSize(width: 1, height: 2)
-        
+        layer.shadowOffset = CGSize(width: 0, height: 2)
+
         let wrapper = UIView(frame: bounds.insetBy(dx: 4, dy: 4))
-        wrapper.backgroundColor = UIColor(white: 0.25, alpha: 1.0)
+        wrapper.backgroundColor = UIColor(white: 0.99, alpha: 1.0)
         wrapper.layer.cornerRadius = 12
         addSubview(wrapper)
         
@@ -737,7 +743,7 @@ class HandRelicCard: UIView {
         let iconBottom = UIImageView(image: UIImage(systemName: shardData.nadirFringe.iconSymbol))
         let iconLeft = UIImageView(image: UIImage(systemName: shardData.sinisterFringe.iconSymbol))
         let iconRight = UIImageView(image: UIImage(systemName: shardData.dexterFringe.iconSymbol))
-        [iconTop, iconBottom, iconLeft, iconRight].forEach { $0.tintColor = .white; $0.contentMode = .scaleAspectFit }
+        [iconTop, iconBottom, iconLeft, iconRight].forEach { $0.tintColor = UIColor(white: 0.35, alpha: 1.0); $0.contentMode = .scaleAspectFit }
         iconTop.frame = CGRect(x: bounds.width/2-10, y: 6, width: 20, height: 20)
         iconBottom.frame = CGRect(x: bounds.width/2-10, y: bounds.height-26, width: 20, height: 20)
         iconLeft.frame = CGRect(x: 8, y: bounds.height/2-10, width: 20, height: 20)

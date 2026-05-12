@@ -25,11 +25,11 @@ final class ArcaneTabBar: UIViewController {
 
         var caption: String {
             switch self {
-            case .torrent:       return "Torrent"
-            case .metrics:       return "Metrics"
+            case .torrent:       return "Simulate"
+            case .metrics:       return "Analysis"
             case .comparison:    return "Compare"
             case .configuration: return "Config"
-            case .library:       return "Library"
+            case .library:       return "Projects"
             }
         }
     }
@@ -80,8 +80,12 @@ final class ArcaneTabBar: UIViewController {
         tabDock.backgroundColor = ChromaSpectrum.deepCardBackground
         tabDock.layer.cornerRadius = DimensionAnchors.pronouncedRadius
         tabDock.layer.borderWidth = 0.5
-        tabDock.layer.borderColor = ChromaSpectrum.electricCyan.withAlphaComponent(0.25).cgColor
-        tabDock.applyNeonGlow(color: ChromaSpectrum.electricCyan, radius: 16, opacity: 0.1)
+        tabDock.layer.borderColor = ChromaSpectrum.hairlineBorder.cgColor
+        tabDock.layer.shadowColor = ChromaSpectrum.primaryText.cgColor
+        tabDock.layer.shadowOpacity = 0.08
+        tabDock.layer.shadowRadius = 12
+        tabDock.layer.shadowOffset = CGSize(width: 0, height: -2)
+        tabDock.layer.masksToBounds = false
         tabDock.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tabDock)
 
@@ -176,7 +180,7 @@ private final class PortalButton: UIButton {
     }
 
     private func configureLayout(portal: ArcaneTabBar.Portal) {
-        highlightIndicator.backgroundColor = ChromaSpectrum.electricCyan.withAlphaComponent(0.15)
+        highlightIndicator.backgroundColor = ChromaSpectrum.electricCyan.withAlphaComponent(0.10)
         highlightIndicator.layer.cornerRadius = DimensionAnchors.standardRadius
         highlightIndicator.alpha = 0
         highlightIndicator.isUserInteractionEnabled = false

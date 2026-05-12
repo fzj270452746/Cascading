@@ -56,9 +56,13 @@ final class OrnateModal: UIView {
     private func configureDialog() {
         dialogContainer.backgroundColor = ChromaSpectrum.deepCardBackground
         dialogContainer.layer.cornerRadius = DimensionAnchors.pronouncedRadius
-        dialogContainer.layer.borderWidth = 1
-        dialogContainer.layer.borderColor = ChromaSpectrum.electricCyan.withAlphaComponent(0.3).cgColor
-        dialogContainer.applyNeonGlow(color: ChromaSpectrum.electricCyan, radius: 20, opacity: 0.2)
+        dialogContainer.layer.borderWidth = 0.5
+        dialogContainer.layer.borderColor = ChromaSpectrum.hairlineBorder.cgColor
+        dialogContainer.layer.shadowColor = ChromaSpectrum.primaryText.cgColor
+        dialogContainer.layer.shadowOpacity = 0.12
+        dialogContainer.layer.shadowRadius = 16
+        dialogContainer.layer.shadowOffset = CGSize(width: 0, height: 6)
+        dialogContainer.layer.masksToBounds = false
         dialogContainer.translatesAutoresizingMaskIntoConstraints = false
         dialogContainer.alpha = 0
         dialogContainer.transform = CGAffineTransform(scaleX: 0.85, y: 0.85)

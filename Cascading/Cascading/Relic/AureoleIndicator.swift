@@ -65,7 +65,11 @@ final class AureoleIndicator: UIView {
         }
         foregroundArc.strokeEnd = arcFraction
 
-        applyNeonGlow(color: color, radius: 12, opacity: 0.5)
+        layer.shadowColor = color.cgColor
+        layer.shadowOpacity = 0.15
+        layer.shadowRadius = 6
+        layer.shadowOffset = .zero
+        layer.masksToBounds = false
     }
 
     func setCentralText(value: String, subtitle: String) {

@@ -54,17 +54,17 @@ final class ExportService {
         return url
     }
 
-    private func makeCSV(configuration: ParameterManifest, metrics: MetricsManifest, insight: InsightSummary) -> String {
+    private func makeCSV(configuration: SimulationConfig, metrics: AnalysisReport, insight: InsightSummary) -> String {
         let rows: [(String, String)] = [
             ("project_configuration", configuration.summaryLine),
-            ("iterations", "\(metrics.totalIterations)"),
-            ("avg_chain", metrics.formattedMeanTorrentLength),
-            ("burst_rate", metrics.formattedBurstFrequency),
-            ("large_cascade_rate", metrics.formattedLargeCascadeRate),
-            ("peak_chain", "\(metrics.peakTorrentLength)"),
-            ("peak_win", NumericFormatter.currency(metrics.peakSingleIterationPrize)),
-            ("rtp", metrics.formattedReturnRatio),
-            ("cascade_contribution", NumericFormatter.percentage(metrics.cascadePrizeContribution)),
+            ("samples", "\(metrics.totalSamples)"),
+            ("avg_depth", metrics.formattedMeanDepth),
+            ("resonance_rate", metrics.formattedResonanceRate),
+            ("deep_cascade_rate", metrics.formattedDeepCascadeRate),
+            ("peak_depth", "\(metrics.peakPropagationDepth)"),
+            ("peak_amplitude", NumericFormatter.currency(metrics.peakSingleRunAmplitude)),
+            ("energy_ratio", metrics.formattedReturnRatio),
+            ("cascade_share", NumericFormatter.percentage(metrics.cascadeAmplitudeShare)),
             ("insight_title", insight.title),
             ("insight_highlights", insight.highlights.joined(separator: " | "))
         ]

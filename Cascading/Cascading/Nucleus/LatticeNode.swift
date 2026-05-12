@@ -1,24 +1,28 @@
-//
-//  LatticeNode.swift
-//  Cascading
-//
-//  Represents a single cell within the slot lattice grid.
-//
-
 import Foundation
 
-struct LatticeNode: Equatable {
+struct FieldNode: Equatable {
     let row: Int
     let column: Int
-    var glyph: GlyphToken
-    var isHighlighted: Bool = false
+    var particle: ParticleVariant
+    var isResonant: Bool = false
     var isDropping: Bool = false
 
-    var coordinateKey: String {
-        "\(row)_\(column)"
-    }
+    var coordinateKey: String { "\(row)_\(column)" }
 
-    static func == (lhs: LatticeNode, rhs: LatticeNode) -> Bool {
-        lhs.row == rhs.row && lhs.column == rhs.column && lhs.glyph == rhs.glyph
+    static func == (lhs: FieldNode, rhs: FieldNode) -> Bool {
+        lhs.row == rhs.row && lhs.column == rhs.column && lhs.particle == rhs.particle
+    }
+}
+
+// Backward-compatible alias
+typealias LatticeNode = FieldNode
+extension FieldNode {
+    var glyph: ParticleVariant {
+        get { particle }
+        set { particle = newValue }
+    }
+    var isHighlighted: Bool {
+        get { isResonant }
+        set { isResonant = newValue }
     }
 }

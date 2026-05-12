@@ -1,25 +1,18 @@
-//
-//  SimulationRecord.swift
-//  Cascading
-//
-//  Historical record of a completed simulation run.
-//
-
 import Foundation
 
 struct SimulationRecord: Codable, Identifiable {
     let id: UUID
     let createdAt: Date
     let projectName: String?
-    let configuration: ParameterManifest
-    let metrics: MetricsManifest
+    let configuration: SimulationConfig
+    let metrics: AnalysisReport
 
     init(
         id: UUID = UUID(),
         createdAt: Date = Date(),
         projectName: String? = nil,
-        configuration: ParameterManifest,
-        metrics: MetricsManifest
+        configuration: SimulationConfig,
+        metrics: AnalysisReport
     ) {
         self.id = id
         self.createdAt = createdAt

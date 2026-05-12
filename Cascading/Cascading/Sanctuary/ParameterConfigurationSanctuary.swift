@@ -19,19 +19,19 @@ final class ParameterConfigurationSanctuary: UIViewController {
     private var columnSpanStepper: ParameterStepperRow!
     private var rowDepthStepper: ParameterStepperRow!
     private var iterationCountStepper: ParameterStepperRow!
-    private var baseWagerStepper: ParameterStepperRow!
-    private var maxTorrentDepthStepper: ParameterStepperRow!
+    private var seedEnergyStepper: ParameterStepperRow!
+    private var maxDepthStepper: ParameterStepperRow!
 
     private var eliminationRuleSegment: ParameterSegmentRow!
     private var replenishModeSegment: ParameterSegmentRow!
     private var amplificationKindSegment: ParameterSegmentRow!
 
-    private var glyphWeightSliders: [GlyphToken: ParameterSliderRow] = [:]
+    private var particleWeightSliders: [ParticleVariant: ParameterSliderRow] = [:]
 
     private let applyButton = UIButton(type: .custom)
     private let resetButton = UIButton(type: .custom)
 
-    private var parameterManifest = ParameterManifest()
+    private var simConfig = SimulationConfig()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -74,7 +74,7 @@ final class ParameterConfigurationSanctuary: UIViewController {
     }
 
     private func configureHeader() {
-        pageHeader.text = "Parameter Configuration"
+        pageHeader.text = "Simulation Parameters"
         pageHeader.font = TypographyDeck.primaryTitle
         pageHeader.textColor = ChromaSpectrum.primaryText
         contentStack.addArrangedSubview(pageHeader)
@@ -82,22 +82,22 @@ final class ParameterConfigurationSanctuary: UIViewController {
 
     // MARK: - Grid Section
     private func configureGridSection() {
-        let title = buildSectionTitle("Lattice Dimensions")
+        let title = buildSectionTitle("Field Dimensions")
 
         columnSpanStepper = ParameterStepperRow(
             label: "Column Span",
             minValue: 3, maxValue: 8, step: 1,
-            initialValue: parameterManifest.columnSpan
+            initialValue: simConfig.columnSpan
         ) { [weak self] value in
-            self?.parameterManifest.columnSpan = Int(value)
+            self?.simConfig.columnSpan = Int(value)
         }
 
         rowDepthStepper = ParameterStepperRow(
             label: "Row Depth",
             minValue: 3, maxValue: 10, step: 1,
-            initialValue: parameterManifest.rowDepth
+            initialValue: simConfig.rowDepth
         ) { [weak self] value in
-            self?.parameterManifest.rowDepth = Int(value)
+            self?.simConfig.rowDepth = Int(value)
         }
 
         let card = buildCardContainer(containing: [title, columnSpanStepper, rowDepthStepper])
@@ -109,60 +109,60 @@ final class ParameterConfigurationSanctuary: UIViewController {
         let title = buildSectionTitle("Simulation Scope")
 
         iterationCountStepper = ParameterStepperRow(
-            label: "Iteration Count",
+            label: "Sample Count",
             minValue: 100, maxValue: 1_000_000, step: 100,
-            initialValue: parameterManifest.iterationCount
+            initialValue: simConfig.sampleCount
         ) { [weak self] value in
-            self?.parameterManifest.iterationCount = Int(value)
+            self?.simConfig.sampleCount = Int(value)
         }
 
-        baseWagerStepper = ParameterStepperRow(
-            label: "Base Wager",
+        seedEnergyStepper = ParameterStepperRow(
+            label: "Seed Energy",
             minValue: 0.1, maxValue: 100, step: 0.1,
-            initialValue: parameterManifest.baseWager,
+            initialValue: simConfig.seedEnergy,
             format: "%.1f"
         ) { [weak self] value in
-            self?.parameterManifest.baseWager = value
+            self?.simConfig.seedEnergy = value
         }
 
-        maxTorrentDepthStepper = ParameterStepperRow(
-            label: "Max Torrent Depth",
+        maxDepthStepper = ParameterStepperRow(
+            label: "Max Depth",
             minValue: 1, maxValue: 100, step: 1,
-            initialValue: parameterManifest.maximumTorrentDepth
+            initialValue: simConfig.maxPropagationDepth
         ) { [weak self] value in
-            self?.parameterManifest.maximumTorrentDepth = Int(value)
+            self?.simConfig.maxPropagationDepth = Int(value)
         }
 
-        let card = buildCardContainer(containing: [title, iterationCountStepper, baseWagerStepper, maxTorrentDepthStepper])
+        let card = buildCardContainer(containing: [title, iterationCountStepper, seedEnergyStepper, maxDepthStepper])
         contentStack.addArrangedSubview(card)
     }
 
     // MARK: - Rule Section
     private func configureRuleSection() {
-        let title = buildSectionTitle("Mechanics Rules")
+        let title = buildSectionTitle("Propagation Rules")
 
         eliminationRuleSegment = ParameterSegmentRow(
-            label: "Elimination Rule",
-            options: EliminationRule.allCases.map(\.descriptor),
+            label: "Scan Rule",
+            options: PropagationRule.allCases.map(\.label),
             initialIndex: 0
         ) { [weak self] index in
-            self?.parameterManifest.eliminationRule = EliminationRule.allCases[index]
+            self?.simConfig.propagationRule = PropagationRule.allCases[index]
         }
 
         replenishModeSegment = ParameterSegmentRow(
-            label: "Replenish Mode",
-            options: ReplenishMode.allCases.map(\.descriptor),
+            label: "Refill Strategy",
+            options: RefillStrategy.allCases.map(\.label),
             initialIndex: 0
         ) { [weak self] index in
-            self?.parameterManifest.replenishMode = ReplenishMode.allCases[index]
+            self?.simConfig.refillStrategy = RefillStrategy.allCases[index]
         }
 
         amplificationKindSegment = ParameterSegmentRow(
-            label: "Amplification Kind",
-            options: AmplificationKind.allCases.map(\.descriptor),
-            initialIndex: 1 // Progressive default
+            label: "Amplitude Mode",
+            options: AmplitudeMode.allCases.map(\.label),
+            initialIndex: 1
         ) { [weak self] index in
-            self?.parameterManifest.amplificationKind = AmplificationKind.allCases[index]
+            self?.simConfig.amplitudeMode = AmplitudeMode.allCases[index]
         }
 
         let card = buildCardContainer(containing: [title, eliminationRuleSegment, replenishModeSegment, amplificationKindSegment])
@@ -171,21 +171,21 @@ final class ParameterConfigurationSanctuary: UIViewController {
 
     // MARK: - Glyph Weights
     private func configureGlyphWeightSection() {
-        let title = buildSectionTitle("Glyph Occurrence Weights")
+        let title = buildSectionTitle("Particle Distribution")
 
         var rows: [UIView] = [title]
 
-        for token in GlyphToken.allCases {
-            let weight = parameterManifest.glyphOccurrenceWeights[token] ?? 0.1
+        for token in ParticleVariant.allCases {
+            let weight = simConfig.particleDistribution[token] ?? 0.1
             let slider = ParameterSliderRow(
                 label: token.moniker,
                 minValue: 0.0, maxValue: 1.0,
                 initialValue: weight,
                 color: token.chromaticHue
             ) { [weak self] value in
-                self?.parameterManifest.glyphOccurrenceWeights[token] = value
+                self?.simConfig.particleDistribution[token] = value
             }
-            glyphWeightSliders[token] = slider
+            particleWeightSliders[token] = slider
             rows.append(slider)
         }
 
@@ -231,31 +231,31 @@ final class ParameterConfigurationSanctuary: UIViewController {
 
     // MARK: - Actions
     @objc private func applyConfiguration() {
-        SimulationCache.shared.storeConfiguration(parameterManifest, forKey: "current")
-        NotificationCenter.default.post(name: .configurationDidUpdate, object: parameterManifest)
+        SimulationCache.shared.storeConfiguration(simConfig, forKey: "current")
+        NotificationCenter.default.post(name: .configurationDidUpdate, object: simConfig)
 
         OrnateModal.present(
             in: view,
             title: "Configuration Saved",
-            message: "Parameters have been saved. Return to the Torrent tab to run a new simulation with these settings.",
+            message: "Parameters saved. Return to the Simulate tab to run a new simulation.",
             confirmTitle: "Got It"
         )
     }
 
     @objc private func resetConfiguration() {
-        parameterManifest = ParameterManifest()
+        simConfig = SimulationConfig()
 
-        columnSpanStepper.reset(to: parameterManifest.columnSpan)
-        rowDepthStepper.reset(to: parameterManifest.rowDepth)
-        iterationCountStepper.reset(to: parameterManifest.iterationCount)
-        baseWagerStepper.reset(to: parameterManifest.baseWager)
-        maxTorrentDepthStepper.reset(to: parameterManifest.maximumTorrentDepth)
+        columnSpanStepper.reset(to: simConfig.columnSpan)
+        rowDepthStepper.reset(to: simConfig.rowDepth)
+        iterationCountStepper.reset(to: simConfig.sampleCount)
+        seedEnergyStepper.reset(to: simConfig.seedEnergy)
+        maxDepthStepper.reset(to: simConfig.maxPropagationDepth)
         eliminationRuleSegment.reset(to: 0)
         replenishModeSegment.reset(to: 0)
         amplificationKindSegment.reset(to: 1)
 
-        for (token, slider) in glyphWeightSliders {
-            let weight = parameterManifest.glyphOccurrenceWeights[token] ?? 0.1
+        for (token, slider) in particleWeightSliders {
+            let weight = simConfig.particleDistribution[token] ?? 0.1
             slider.reset(to: weight)
         }
 

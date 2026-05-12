@@ -1,27 +1,3 @@
-//
-//  TorrentOutcome.swift
-//  Cascading
-//
-//  The result of a single cascade simulation round (one spin).
-//
-
+// TorrentOutcome.swift — replaced by PropagationResult.swift
+// All types and aliases are defined in PropagationResult.swift
 import Foundation
-
-struct TorrentOutcome: Codable {
-    let baseWager: Double
-    let cumulativePrize: Double
-    let torrentChainCount: Int
-    let amplificationSequence: [Int]
-    let chainPrizes: [Double]
-    let initialLatticeState: [[Int]]
-    let winningPositions: [[Int]]
-
-    var meanChainMultiplier: Double {
-        guard !amplificationSequence.isEmpty else { return 1.0 }
-        return Double(amplificationSequence.reduce(0, +)) / Double(amplificationSequence.count)
-    }
-
-    var peakChainMultiplier: Int {
-        amplificationSequence.max() ?? 1
-    }
-}

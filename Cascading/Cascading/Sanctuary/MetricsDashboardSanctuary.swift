@@ -88,7 +88,7 @@ final class MetricsDashboardSanctuary: UIViewController {
     }
 
     private func configureHeader() {
-        pageHeader.text = "Torrent Metrics"
+        pageHeader.text = "Analysis Dashboard"
         pageHeader.font = TypographyDeck.primaryTitle
         pageHeader.textColor = ChromaSpectrum.primaryText
 
@@ -112,9 +112,9 @@ final class MetricsDashboardSanctuary: UIViewController {
             ringsContainer.addArrangedSubview(ring)
         }
 
-        avgChainRing.setCentralText(value: "--", subtitle: "Avg Chain")
-        burstRateRing.setCentralText(value: "--", subtitle: "Burst Rate")
-        detIndexRing.setCentralText(value: "--", subtitle: "Detonation\nIndex")
+        avgChainRing.setCentralText(value: "--", subtitle: "Avg Depth")
+        burstRateRing.setCentralText(value: "--", subtitle: "Resonance")
+        detIndexRing.setCentralText(value: "--", subtitle: "Cascade\nIndex")
 
         avgChainRing.setProgress(0, color: ChromaSpectrum.electricCyan, animated: false)
         burstRateRing.setProgress(0, color: ChromaSpectrum.auroraGreen, animated: false)
@@ -125,7 +125,7 @@ final class MetricsDashboardSanctuary: UIViewController {
 
     private func configureDistributionChart() {
         let sectionTitle = UILabel.chromaLabel(
-            text: "Chain Length Distribution",
+            text: "Depth Distribution",
             font: TypographyDeck.tertiaryTitle,
             color: ChromaSpectrum.primaryText
         )
@@ -139,7 +139,7 @@ final class MetricsDashboardSanctuary: UIViewController {
 
     private func configureMultiplierCurve() {
         let sectionTitle = UILabel.chromaLabel(
-            text: "Amplifier Progression",
+            text: "Amplitude Progression",
             font: TypographyDeck.tertiaryTitle,
             color: ChromaSpectrum.primaryText
         )
@@ -153,7 +153,7 @@ final class MetricsDashboardSanctuary: UIViewController {
 
     private func configureTierBreakdown() {
         let sectionTitle = UILabel.chromaLabel(
-            text: "Chain Tier Partition",
+            text: "Depth Tier Partition",
             font: TypographyDeck.tertiaryTitle,
             color: ChromaSpectrum.primaryText
         )
@@ -189,7 +189,7 @@ final class MetricsDashboardSanctuary: UIViewController {
 
     private func configureContributionPanel() {
         let sectionTitle = UILabel.chromaLabel(
-            text: "Cascade Prize Contribution",
+            text: "Cascade Amplitude Share",
             font: TypographyDeck.tertiaryTitle,
             color: ChromaSpectrum.primaryText
         )
@@ -264,22 +264,22 @@ final class MetricsDashboardSanctuary: UIViewController {
     // MARK: - Data Loading
     private func loadLatestMetrics() {
         guard let metrics = SimulationCache.shared.retrieveMetrics(forKey: "latest") else {
-            statusIndicator.text = "No simulation data yet — run a torrent first"
+            statusIndicator.text = "No data yet — run a simulation first"
             return
         }
         renderMetrics(metrics)
     }
 
     func renderMetrics(_ metrics: MetricsManifest) {
-        statusIndicator.text = "\(NumericFormatter.compactCount(metrics.totalIterations)) iterations · RTP: \(metrics.formattedReturnRatio)"
+        statusIndicator.text = "\(NumericFormatter.compactCount(metrics.totalSamples)) samples · Energy Ratio: \(metrics.formattedReturnRatio)"
 
-        avgChainRing.setCentralText(value: metrics.formattedMeanTorrentLength, subtitle: "Avg Chain")
-        burstRateRing.setCentralText(value: metrics.formattedBurstFrequency, subtitle: "Burst Rate")
-        detIndexRing.setCentralText(value: NumericFormatter.decimal(metrics.detonationIndex), subtitle: "Detonation\nIndex")
+        avgChainRing.setCentralText(value: metrics.formattedMeanDepth, subtitle: "Avg Depth")
+        burstRateRing.setCentralText(value: metrics.formattedResonanceRate, subtitle: "Resonance")
+        detIndexRing.setCentralText(value: NumericFormatter.decimal(metrics.cascadeIndex), subtitle: "Cascade\nIndex")
 
-        avgChainRing.setProgress(CGFloat(min(metrics.meanTorrentLength / 10, 1)), color: ChromaSpectrum.electricCyan)
-        burstRateRing.setProgress(CGFloat(metrics.burstFrequency), color: ChromaSpectrum.auroraGreen)
-        detIndexRing.setProgress(CGFloat(min(metrics.detonationIndex / 20, 1)), color: ChromaSpectrum.solarFlare)
+        avgChainRing.setProgress(CGFloat(min(metrics.meanPropagationDepth / 10, 1)), color: ChromaSpectrum.electricCyan)
+        burstRateRing.setProgress(CGFloat(metrics.resonanceRate), color: ChromaSpectrum.auroraGreen)
+        detIndexRing.setProgress(CGFloat(min(metrics.cascadeIndex / 20, 1)), color: ChromaSpectrum.solarFlare)
 
         // Distribution chart data
         let sortedKeys = metrics.chainLengthDistribution.keys.sorted()
@@ -292,10 +292,10 @@ final class MetricsDashboardSanctuary: UIViewController {
         multiplierCurveChart.populate(amplificationPoints: metrics.representativeAmplificationSequence)
 
         // Tier breakdown
-        let tiers = metrics.tieredDistribution
-        fleetingTierLabel.text = "\(NumericFormatter.percentage(tiers.fleeting))\nFleeting (1-2)"
-        moderateTierLabel.text = "\(NumericFormatter.percentage(tiers.moderate))\nModerate (3-5)"
-        prolongedTierLabel.text = "\(NumericFormatter.percentage(tiers.prolonged))\nProlonged (6+)"
+        let tiers = metrics.depthTierPartition
+        fleetingTierLabel.text = "\(NumericFormatter.percentage(tiers.shallow))\nShallow (1-2)"
+        moderateTierLabel.text = "\(NumericFormatter.percentage(tiers.mid))\nMid (3-5)"
+        prolongedTierLabel.text = "\(NumericFormatter.percentage(tiers.deep))\nDeep (6+)"
 
         // Contribution ratio
         let cascadeRatio = metrics.cascadePrizeContribution

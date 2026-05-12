@@ -73,10 +73,10 @@ final class AstralBarGraph: UIView {
                                         cornerRadius: DimensionAnchors.subtleRadius)
             barLayer.path = barPath.cgPath
             barLayer.fillColor = barColors[index % barColors.count].cgColor
-            barLayer.shadowColor = barColors[index % barColors.count].cgColor
-            barLayer.shadowOpacity = 0.5
-            barLayer.shadowRadius = 4
-            barLayer.shadowOffset = .zero
+            barLayer.shadowColor = ChromaSpectrum.primaryText.cgColor
+            barLayer.shadowOpacity = 0.08
+            barLayer.shadowRadius = 3
+            barLayer.shadowOffset = CGSize(width: 0, height: 1)
             layer.addSublayer(barLayer)
             barLayers.append(barLayer)
 

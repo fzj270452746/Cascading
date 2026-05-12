@@ -1,16 +1,10 @@
-//
-//  GlyphTokenView.swift
-//  Cascading
-//
-//  Renders a single symbol glyph as a styled card within the lattice grid.
-//
 
 import UIKit
 
 final class GlyphTokenView: UIView {
 
     private let symbolView = UIImageView()
-    private(set) var token: GlyphToken = .ceruleanOrb
+    private(set) var token: GlyphToken = .alphaNode
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -46,7 +40,11 @@ final class GlyphTokenView: UIView {
         layer.borderColor = token.chromaticHue.withAlphaComponent(highlighted ? 1.0 : 0.3).cgColor
 
         if highlighted {
-            applyNeonGlow(color: token.chromaticHue, radius: 6, opacity: 0.8)
+            layer.shadowColor = token.chromaticHue.cgColor
+            layer.shadowOpacity = 0.20
+            layer.shadowRadius = 4
+            layer.shadowOffset = CGSize(width: 0, height: 1)
+            layer.masksToBounds = false
         } else {
             layer.shadowOpacity = 0
         }

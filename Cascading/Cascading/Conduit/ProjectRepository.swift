@@ -1,10 +1,3 @@
-//
-//  ProjectRepository.swift
-//  Cascading
-//
-//  Disk-backed repository for saved simulation projects.
-//
-
 import Foundation
 
 final class ProjectRepository {
@@ -17,7 +10,7 @@ final class ProjectRepository {
 
     private lazy var projectsDirectory: URL? = {
         fileManager.urls(for: .documentDirectory, in: .userDomainMask).first?
-            .appendingPathComponent("com.cascading.projects", isDirectory: true)
+            .appendingPathComponent("com.fieldmodel.projects", isDirectory: true)
     }()
 
     private init() {
@@ -30,7 +23,6 @@ final class ProjectRepository {
               let urls = try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else {
             return []
         }
-
         return urls
             .filter { $0.pathExtension == "json" }
             .compactMap { try? Data(contentsOf: $0) }
@@ -39,27 +31,18 @@ final class ProjectRepository {
     }
 
     @discardableResult
-    func saveProject(name: String, configuration: ParameterManifest, latestMetrics: MetricsManifest?) -> SimulationProject? {
+    func saveProject(name: String, configuration: SimulationConfig, latestMetrics: AnalysisReport?) -> SimulationProject? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
-
-        let project = SimulationProject(
-            name: trimmed,
-            configuration: configuration,
-            latestMetrics: latestMetrics
-        )
+        let project = SimulationProject(name: trimmed, configuration: configuration, latestMetrics: latestMetrics)
         return persist(project)
     }
 
     @discardableResult
     func updateProject(_ project: SimulationProject) -> SimulationProject? {
         let refreshed = SimulationProject(
-            id: project.id,
-            name: project.name,
-            createdAt: project.createdAt,
-            updatedAt: Date(),
-            configuration: project.configuration,
-            latestMetrics: project.latestMetrics
+            id: project.id, name: project.name, createdAt: project.createdAt,
+            updatedAt: Date(), configuration: project.configuration, latestMetrics: project.latestMetrics
         )
         return persist(refreshed)
     }
